@@ -1,0 +1,63 @@
+name: agent
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Backup only: restarts the agent if a run crashed or the hand-over failed.
+    - cron: "7,37 * * * *"
+
+# One instance at a time. Two connections on one Telegram session get it revoked.
+concurrency:
+  group: telegram-agent
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Check secrets
+        id: config
+        env:
+          HAS_ALL: ${{ secrets.TG_SESSION != '' && secrets.TG_API_ID != '' && secrets.TG_API_HASH != '' && secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          echo "ready=$HAS_ALL" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_ALL" != "true" ]; then echo "::warning::Secrets are not set yet; see README.md"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        if: steps.config.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          pip install -r requirements.txt
+          docker pull python:3.12
+
+      - name: Run agent
+        if: steps.config.outputs.ready == 'true'
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+          TG_GROUP: ${{ secrets.TG_GROUP }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          CLAUDE_EFFORT: ${{ vars.CLAUDE_EFFORT }}
+        run: python agent.py
+
+      - name: Start the next run
+        if: success() && steps.config.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run agent.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
