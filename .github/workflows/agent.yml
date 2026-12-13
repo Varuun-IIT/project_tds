@@ -23,7 +23,7 @@ jobs:
       - name: Check secrets
         id: config
         env:
-          HAS_ALL: ${{ secrets.TG_SESSION != '' && secrets.TG_API_ID != '' && secrets.TG_API_HASH != '' && secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_ALL: ${{ secrets.TG_SESSION != '' && secrets.TG_API_ID != '' && secrets.TG_API_HASH != '' && secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           echo "ready=$HAS_ALL" >> "$GITHUB_OUTPUT"
           if [ "$HAS_ALL" != "true" ]; then echo "::warning::Secrets are not set yet; see README.md"; fi
@@ -51,7 +51,7 @@ jobs:
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
           TG_SESSION: ${{ secrets.TG_SESSION }}
           TG_GROUP: ${{ secrets.TG_GROUP }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
           CLAUDE_EFFORT: ${{ vars.CLAUDE_EFFORT }}
         run: python agent.py

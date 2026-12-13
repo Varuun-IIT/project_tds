@@ -133,7 +133,6 @@ async def handle(io, solver, chat, message):
 
 
 async def main():
-    import anthropic
     from telethon import TelegramClient, events
     from telethon.sessions import StringSession
 
@@ -150,7 +149,7 @@ async def main():
     bot = await client.get_entity(BOT)
     group = await find_group(client, os.environ.get("TG_GROUP", "").strip())
     io = TelegramIO(client, bot, group, sandbox.workdir)
-    solver = Solver(anthropic.AsyncAnthropic(timeout=180), sandbox, io)
+    solver = Solver(sandbox, io)
     queue: asyncio.Queue = asyncio.Queue()
 
     @client.on(events.NewMessage(chats=bot, incoming=True))

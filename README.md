@@ -12,8 +12,8 @@ A report of every answer goes to your Telegram **Saved Messages**.
 
 1. **Telegram API keys.** Sign in at <https://my.telegram.org>, open *API development tools*,
    create an app, and note `api_id` and `api_hash`.
-2. **Anthropic API key.** Create one at <https://console.anthropic.com> with billing enabled,
-   and set a monthly spend limit.
+2. **Claude token.** With a Claude subscription, run `claude setup-token` and keep the
+   `sk-ant-oat01-…` value it prints.
 3. **Session string.** On your own computer:
 
    ```
@@ -29,7 +29,7 @@ A report of every answer goes to your Telegram **Saved Messages**.
    | `TG_API_ID` | from step 1 |
    | `TG_API_HASH` | from step 1 |
    | `TG_SESSION` | from step 3 |
-   | `ANTHROPIC_API_KEY` | from step 2 |
+   | `CLAUDE_CODE_OAUTH_TOKEN` | from step 2 |
    | `TG_GROUP` | your P2 group's id or exact title (optional, listed by `login.py`) |
 
 5. **Start.** *Actions → agent → Run workflow*. The log should say `listening`.
@@ -40,6 +40,8 @@ Optional repository *variables*: `CLAUDE_MODEL` (default `claude-opus-5-5`) and
 `CLAUDE_EFFORT` (default `medium`).
 
 ## Things to know
+
+- Tasks use your Claude subscription's usage limits. If they are used up, tasks fail until reset.
 
 - Each run lasts about 5 h 40 min and then starts the next one. A schedule restarts it after a crash.
 - **To stop:** *Actions → agent → ⋯ → Disable workflow*, then cancel the running run.
